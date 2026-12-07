@@ -45,16 +45,13 @@ jobs:
           test -s dist/compare.html
           test -s dist/data/results-data.js
           test -s dist/downloads/epri-results.xlsx
-          test -s dist/downloads/genx-kmeans-myopic-results.xlsx
-          test -s dist/downloads/genx-sampled-weeks-myopic-results.xlsx
-          test -s dist/downloads/genx-sampled-weeks-ddp-results.xlsx
-          test -s dist/downloads/genx-sampled-weeks-ddp-area-reserves-results.xlsx
           test -s dist/downloads/genx-sampled-weeks-ddp-hydro-ror-results.xlsx
-          test -s dist/downloads/genx-sampled-weeks-ddp-imports-hydro-ror-results.xlsx
+          test -s dist/downloads/genx-sampled-weeks-ddp-annual-reserves-results.xlsx
+          test -s dist/downloads/genx-sampled-weeks-ddp-annual-reserves-stor-vom-results.xlsx
       - name: Commit refreshed generated files
         run: |
           git add example_systems/0_nine_zones_w_multistage/website/dist/data/results-data.js
-          git add -f example_systems/0_nine_zones_w_multistage/website/dist/downloads/*.xlsx
+          git add -A -f example_systems/0_nine_zones_w_multistage/website/dist/downloads
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

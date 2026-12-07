@@ -589,21 +589,12 @@ def main():
     discount_rate = float(parameters.iloc[0]["AnnualDiscountRate"])
     scenarios = [
         epri_scenario(case_root, source_root, discount_rate, dollar_year),
-        genx_scenario(case_root, "results_kmeans_myopic", "kmeans_myopic", "GenX (K-means; myopic)", "TDR_results_kmeans"),
-        genx_scenario(case_root, "results_sampled_myopic", "sampled_myopic", "GenX (sampled weeks; myopic)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp", "sampled_ddp", "GenX (sampled weeks; DDP)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_area_reserves", "sampled_ddp_area_reserves",
-                      "GenX (sampled weeks; DDP; area reserves)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_hydro_ror", "sampled_ddp_hydro_ror",
-                      "GenX (sampled weeks; DDP; area reserves; run-of-river hydro)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_imports_hydro_ror", "sampled_ddp_imports_hydro_ror",
-                      "GenX (sampled weeks; DDP; area reserves; imports; run-of-river hydro)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_annual_reserves", "sampled_ddp_annual_reserves",
-                      "GenX (sampled weeks; DDP; annual area reserves; run-of-river hydro)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_annual_reserves_imports", "sampled_ddp_annual_reserves_imports",
-                      "GenX (sampled weeks; DDP; annual area reserves; imports; run-of-river hydro)", "TDR_results"),
-        genx_scenario(case_root, "results_ddp_annual_reserves_sampled_peak", "sampled_ddp_annual_reserves_sampled_peak",
-                      "GenX (sampled weeks; DDP; annual area reserves, sampled-week peak; run-of-river hydro)", "TDR_results"),
+        genx_scenario(case_root, "results_1_sampled_CRM", "sampled_ddp_annual_reserves",
+                      "1 - Sampled Weeks; CRM", "TDR_results"),
+        genx_scenario(case_root, "results_2_sampled_ERM", "sampled_ddp_hydro_ror",
+                      "2 - Sampled Weeks; ERM", "TDR_results"),
+        genx_scenario(case_root, "results_1_sampled_CRM_storageVOM", "sampled_ddp_annual_reserves_stor_vom",
+                      "1 - Sampled Weeks; CRM; Storage VOM", "TDR_results"),
     ]
     cost_components = [
         key for key in COST_ORDER
@@ -646,43 +637,32 @@ def main():
             "reports five-year stage totals discounted at 7% to 2025 (factor 4.387 in 2025, 1.134 in "
             "2045); the site divides by that factor. The original values are kept in the dataset as "
             "cost_reported.",
-            "GenX myopic costs.csv only includes investment on capacity built in that stage. The site "
-            "carries each stage's investment forward, so GenX totals are higher than GenX's reported "
-            "cTotal from 2030 onward.",
             "Investment is annualized capital cost (7%, 30 years). Fixed O&M covers all installed "
             "capacity. Variable O&M + fuel combines variable O&M, fuel, and start-up costs.",
-            "Each model result is built from 13 representative weeks. Annual totals weight each week "
-            "by the part of the year it represents: 4 weeks each for the sampled-week runs and EPRI; "
-            "1 to 14 weeks for K-means, which picks different weeks in each model year.",
+            "Each model result is built from the same 13 sampled weeks (every fourth week of the year), "
+            "each representing 4 weeks of the year.",
             "EPRI emissions are the sum of vAreaEmission, which already includes the representative-"
             "period weight. EPRI generation is hourly GW and is weighted to annual TWh.",
             "The test system covers California and neighbouring WECC regions with 1.3 GW of coal, so "
             "annual emissions (~60 Mt in 2025) are well below WECC-wide totals.",
-            "The sampled-week DDP (perfect foresight) result uses the same 13 sampled weeks as the "
-            "sampled-week myopic run, with a 7% discount rate, a 0.1% DDP convergence tolerance, and "
-            "Gurobi Optimal_Tol 1e-6. Its costs are the undiscounted stage cash flows in "
-            "costs_undiscounted.csv divided by the five-year stage length; its investment is computed "
-            "from each stage's new builds and input costs, so it is comparable with the other models.",
-            "The area-reserves DDP result applies an hourly 15% reserve margin separately to EPRI's "
-            "four planning areas, using placeholder derating factors pending project-lead review "
-            "(0.93 thermal, 0.80 solar, wind, and hydro, 0.95 storage). Line flows do not count toward "
-            "any area's reserves, but they still serve demand. The other GenX results use one system-"
-            "wide reserve constraint with EPRI's capacity credits as derating factors.",
-            "The run-of-river hydro results model hydro as a curtailable resource, so hourly output "
-            "cannot exceed availability times capacity. In the other GenX results, hydro can shift "
-            "water within each modeled week. The result labelled imports also counts line flows "
-            "toward each area's reserves.",
-            "The annual area-reserves results replace the hourly reserve margin with GenX's annual "
-            "(planning) reserve margin, CapacityReserveMargin = 2, which mirrors EPRI's rule: in each of "
-            "EPRI's four planning areas and each model year, EPRI's capacity credit times installed "
-            "capacity must cover 115% of the area's coincident peak demand. No hourly derating factors "
-            "are used. The default sets each area's margin so the requirement equals 115% of the "
-            "full-year peak in Demand.csv; the sampled-week-peak result applies 15% to the peak of "
-            "the 13 modeled weeks, which is up to 4.6% lower. The result labelled imports also lets "
-            "firm capacity transfer between areas over the lines, within line ratings. All three use "
-            "run-of-river hydro.",
-            "The K-means GenX result predates the learning-rate and storage-efficiency input fixes "
-            "and is not yet directly comparable.",
+            "All GenX results are perfect foresight, solved with DDP at a 0.1% convergence tolerance and "
+            "a 7% discount rate. Their costs are the undiscounted stage cash flows in "
+            "costs_undiscounted.csv divided by the five-year stage length; investment is computed from "
+            "each stage's new builds and input costs, so it is comparable with EPRI. All model hydro as "
+            "run-of-river: a curtailable resource whose hourly output cannot exceed availability times "
+            "capacity.",
+            "Case 2 (ERM, hourly reserve margin) applies a 15% reserve margin in every modeled hour, "
+            "separately to EPRI's four planning areas, with placeholder derating factors (0.93 thermal, "
+            "0.80 solar, wind, and hydro, 0.95 storage) multiplied by hourly availability or dispatch. "
+            "Line flows do not count toward any area's reserves.",
+            "Case 1 (CRM, annual capacity reserve margin) uses GenX's annual (planning) reserve margin, "
+            "CapacityReserveMargin = 2, which mirrors EPRI's rule: in each of EPRI's four planning areas "
+            "and each model year, EPRI's capacity credit times installed capacity must cover 115% of the "
+            "area's coincident full-year peak demand in Demand.csv. Line flows do not count toward any "
+            "area's reserves.",
+            "1 - Sampled Weeks; CRM; Storage VOM is case 1 with a variable O&M cost of "
+            "$0.15/MWh on both storage charge and discharge (EPRI's data has none, so cases 1 and 2 "
+            "use 0).",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
