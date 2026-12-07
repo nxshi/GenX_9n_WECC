@@ -593,8 +593,6 @@ def main():
                       "1 - Sampled Weeks; CRM", "TDR_results"),
         genx_scenario(case_root, "results_2_sampled_ERM", "sampled_ddp_hydro_ror",
                       "2 - Sampled Weeks; ERM", "TDR_results"),
-        genx_scenario(case_root, "results_1_sampled_CRM_storageVOM", "sampled_ddp_annual_reserves_stor_vom",
-                      "1 - Sampled Weeks; CRM; Storage VOM", "TDR_results"),
     ]
     cost_components = [
         key for key in COST_ORDER
@@ -660,9 +658,6 @@ def main():
             "and each model year, EPRI's capacity credit times installed capacity must cover 115% of the "
             "area's coincident full-year peak demand in Demand.csv. Line flows do not count toward any "
             "area's reserves.",
-            "1 - Sampled Weeks; CRM; Storage VOM is case 1 with a variable O&M cost of "
-            "$0.15/MWh on both storage charge and discharge (EPRI's data has none, so cases 1 and 2 "
-            "use 0).",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -44,9 +44,6 @@ Capacity reserve margin (GenX CapacityReserveMargin setting):
     (1 + margin) x modeled peak = (1 + EPRI margin) x full-year peak, as in EPRI's rule.
     --crm-peak sampled keeps EPRI's margin on the modeled peak.
   - This script does not edit settings: set CapacityReserveMargin in genx_settings.yml.
-
-Storage variable O&M: EPRI's OMVariableCost is blank for storage, so it defaults to 0.
---storage-var-om X sets X $/MWh on both discharge and charge for every storage resource.
 """
 from __future__ import annotations
 
@@ -394,10 +391,6 @@ def main() -> int:
     parser.add_argument("--crm-peak", choices=("full", "sampled"), default="full",
                          help="With --annual-crm: scale each area's margin to EPRI's full-year peak (full), "
                               "or apply EPRI's margin to the peak of the modeled hours (sampled)")
-    parser.add_argument("--storage-var-om", type=float,
-                         help="Variable O&M ($/MWh) for every storage resource, on both discharge "
-                              "(Var_OM_Cost_per_MWh) and charge (Var_OM_Cost_per_MWh_In); "
-                              "default: EPRI's OMVariableCost on discharge (blank, so 0) and 0 on charge")
     parser.add_argument("--tdr-folder", default="TDR_results",
                          help="Time-domain-reduction folder in each stage, used for the modeled peak with --crm-peak full")
     args = parser.parse_args()
@@ -489,11 +482,7 @@ def main() -> int:
                 min_retired = min_retired_capacity(schedule, unit, year, previous_year, nameplate_mw[unit])
                 multistage_rows.append(build_multistage_row(unit, min_retired))
             elif tech in STORAGE_TECHS:
-                storage_row = build_storage_row(row, zone, year, learning_rates)
-                if args.storage_var_om is not None:
-                    storage_row["Var_OM_Cost_per_MWh"] = fmt(args.storage_var_om)
-                    storage_row["Var_OM_Cost_per_MWh_In"] = fmt(args.storage_var_om)
-                storage_rows.append(storage_row)
+                storage_rows.append(build_storage_row(row, zone, year, learning_rates))
                 min_retired_power = min_retired_capacity(schedule, unit, year, previous_year, nameplate_mw[unit])
                 min_retired_energy = min_retired_capacity(
                     schedule, unit, year, previous_year, nameplate_mwh.get(unit, nameplate_mw[unit] * 4))
