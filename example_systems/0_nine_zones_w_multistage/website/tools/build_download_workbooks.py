@@ -16,6 +16,8 @@ FILE_NAMES = {
     "epri": "epri-results.xlsx",
     "sampled_ddp_hydro_ror": "genx-sampled-weeks-ddp-hydro-ror-results.xlsx",
     "sampled_ddp_annual_reserves": "genx-sampled-weeks-ddp-annual-reserves-results.xlsx",
+    "kmeans_ddp_annual_reserves": "genx-kmeans-weeks-ddp-annual-reserves-results.xlsx",
+    "kmeans_ddp_hydro_ror": "genx-kmeans-weeks-ddp-hydro-ror-results.xlsx",
 }
 
 

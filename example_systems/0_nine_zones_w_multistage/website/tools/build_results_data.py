@@ -593,6 +593,10 @@ def main():
                       "1 - Sampled Weeks; CRM", "TDR_results"),
         genx_scenario(case_root, "results_2_sampled_ERM", "sampled_ddp_hydro_ror",
                       "2 - Sampled Weeks; ERM", "TDR_results"),
+        genx_scenario(case_root, "results_3_kmeans_CRM", "kmeans_ddp_annual_reserves",
+                      "3 - K-means Weeks; CRM", "TDR_results_kmeans"),
+        genx_scenario(case_root, "results_4_kmeans_ERM", "kmeans_ddp_hydro_ror",
+                      "4 - K-means Weeks; ERM", "TDR_results_kmeans"),
     ]
     cost_components = [
         key for key in COST_ORDER
@@ -637,8 +641,10 @@ def main():
             "cost_reported.",
             "Investment is annualized capital cost (7%, 30 years). Fixed O&M covers all installed "
             "capacity. Variable O&M + fuel combines variable O&M, fuel, and start-up costs.",
-            "Each model result is built from the same 13 sampled weeks (every fourth week of the year), "
-            "each representing 4 weeks of the year.",
+            "EPRI and cases 1 and 2 use the same 13 sampled weeks (every fourth week of the year), "
+            "each representing 4 weeks of the year. Cases 3 and 4 use 13 K-means clustered weeks per "
+            "model year (including the weeks with the system peak hour and the lowest solar and wind), "
+            "each weighted by the number of weeks it represents.",
             "EPRI emissions are the sum of vAreaEmission, which already includes the representative-"
             "period weight. EPRI generation is hourly GW and is weighted to annual TWh.",
             "The test system covers California and neighbouring WECC regions with 1.3 GW of coal, so "
@@ -658,6 +664,9 @@ def main():
             "and each model year, EPRI's capacity credit times installed capacity must cover 115% of the "
             "area's coincident full-year peak demand in Demand.csv. Line flows do not count toward any "
             "area's reserves.",
+            "Cases 3 and 4 are cases 1 and 2 with K-means clustered weeks instead of the sampled weeks; "
+            "all other inputs are the same. Case 3's reserve margins are rescaled so the requirement is "
+            "still 115% of each area's full-year peak.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

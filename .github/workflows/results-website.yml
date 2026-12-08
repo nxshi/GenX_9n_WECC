@@ -47,6 +47,8 @@ jobs:
           test -s dist/downloads/epri-results.xlsx
           test -s dist/downloads/genx-sampled-weeks-ddp-hydro-ror-results.xlsx
           test -s dist/downloads/genx-sampled-weeks-ddp-annual-reserves-results.xlsx
+          test -s dist/downloads/genx-kmeans-weeks-ddp-annual-reserves-results.xlsx
+          test -s dist/downloads/genx-kmeans-weeks-ddp-hydro-ror-results.xlsx
       - name: Commit refreshed generated files
         run: |
           git add example_systems/0_nine_zones_w_multistage/website/dist/data/results-data.js
